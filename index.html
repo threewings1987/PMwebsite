@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目经理岗前培训手册</title>
+<style>
+  :root {
+    --primary: #1a56db;
+    --primary-light: #e8effc;
+    --accent: #f59e0b;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --success: #10b981;
+    --danger: #ef4444;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  /* Password overlay */
+  .pw-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #1a56db 0%, #7c3aed 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pw-overlay.hidden { display: none; }
+  .pw-card {
+    background: white; border-radius: 16px; padding: 48px 40px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 400px; width: 90%;
+  }
+  .pw-card h2 { font-size: 1.4rem; margin-bottom: 8px; color: var(--text); }
+  .pw-card p { color: var(--text-light); font-size: 0.9rem; margin-bottom: 24px; }
+  .pw-card input {
+    width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: 8px;
+    font-size: 1rem; text-align: center; letter-spacing: 4px; outline: none; transition: border-color 0.2s;
+  }
+  .pw-card input:focus { border-color: var(--primary); }
+  .pw-card .pw-btn {
+    margin-top: 16px; width: 100%; padding: 12px; background: var(--primary); color: white;
+    border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;
+  }
+  .pw-card .pw-btn:hover { background: #1e40af; }
+  .pw-card .pw-err { color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none; }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1a56db 0%, #7c3aed 100%);
+    color: white; padding: 48px 24px; text-align: center; position: relative; overflow: hidden;
+  }
+  .header::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%);
+  }
+  .header h1 { font-size: 2.2rem; font-weight: 700; position: relative; }
+  .header p { margin-top: 12px; opacity: 0.85; font-size: 1rem; position: relative; }
+  /* Nav */
+  .nav {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto; display: flex; overflow-x: auto; gap: 4px; padding: 8px 16px;
+  }
+  .nav a {
+    text-decoration: none; color: var(--text-light); padding: 10px 18px; border-radius: 8px;
+    white-space: nowrap; font-size: 0.9rem; font-weight: 500; transition: all 0.2s;
+  }
+  .nav a:hover, .nav a.active { background: var(--primary-light); color: var(--primary); }
+  /* Main */
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+  .section {
+    background: var(--card); border-radius: var(--radius); padding: 36px; margin-bottom: 32px;
+    border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .section-title {
+    font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .icon {
+    width: 36px; height: 36px; background: var(--primary-light); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+  }
+  .section-desc { color: var(--text-light); margin-bottom: 24px; font-size: 0.95rem; }
+  .phase { margin-bottom: 28px; border-left: 3px solid var(--primary); padding-left: 20px; }
+  .phase-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 8px; }
+  thead th {
+    background: var(--primary); color: white; padding: 12px 14px; text-align: left;
+    font-weight: 600; white-space: nowrap;
+  }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:hover { background: #f8fafc; }
+  .highlight-box { padding: 16px 20px; border-radius: 8px; margin-bottom: 16px; font-size: 0.92rem; }
+  .highlight-box.info { background: #eff6ff; border-left: 4px solid var(--primary); }
+  .highlight-box.warn { background: #fffbeb; border-left: 4px solid var(--accent); }
+  .highlight-box.tip { background: #f0fdf4; border-left: 4px solid var(--success); }
+  /* QA section */
+  .qa-toolbar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .qa-search {
+    flex: 1; min-width: 200px; padding: 10px 16px; border: 2px solid var(--border); border-radius: 8px;
+    font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+  }
+  .qa-search:focus { border-color: var(--primary); }
+  .qa-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .qa-tab {
+    padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); background: white;
+    font-size: 0.85rem; cursor: pointer; transition: all 0.2s; color: var(--text-light); font-weight: 500;
+  }
+  .qa-tab:hover { border-color: var(--primary); color: var(--primary); }
+  .qa-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .qa-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+  .qa-q {
+    padding: 14px 18px; background: #f8fafc; font-weight: 600; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; user-select: none;
+  }
+  .qa-q::after { content: '▼'; font-size: 0.7rem; color: var(--text-light); transition: transform 0.2s; }
+  .qa-q.open::after { transform: rotate(180deg); }
+  .qa-a { padding: 14px 18px; display: none; font-size: 0.92rem; color: var(--text-light); line-height: 1.8; }
+  .qa-a.show { display: block; }
+  .qa-empty { text-align: center; padding: 40px; color: var(--text-light); font-size: 0.9rem; }
+  .qa-cat-label {
+    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;
+    background: var(--primary-light); color: var(--primary); margin-left: 8px; font-weight: 400;
+  }
+  /* Update QA button */
+  .btn-update-qa {
+    padding: 6px 16px; background: var(--accent); color: white; border: none; border-radius: 6px;
+    font-size: 0.82rem; font-weight: 600; cursor: pointer; margin-left: auto; transition: background 0.2s;
+  }
+  .btn-update-qa:hover { background: #d97706; }
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.5);
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white; border-radius: 12px; padding: 32px; max-width: 520px; width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { margin-bottom: 16px; color: var(--text); }
+  .modal label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .modal select, .modal input, .modal textarea {
+    width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px;
+    font-size: 0.9rem; outline: none; margin-bottom: 14px; font-family: inherit; transition: border-color 0.2s;
+  }
+  .modal select:focus, .modal input:focus, .modal textarea:focus { border-color: var(--primary); }
+  .modal textarea { min-height: 80px; resize: vertical; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+  .btn {
+    display: inline-block; padding: 10px 24px; background: var(--primary); color: white;
+    border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
+  }
+  .btn:hover { background: #1e40af; }
+  .btn-secondary { background: #64748b; }
+  .btn-secondary:hover { background: #475569; }
+  .btn-danger { background: var(--danger); }
+  .btn-danger:hover { background: #dc2626; }
+  /* Quiz */
+  .quiz-item { border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+  .quiz-item h4 { margin-bottom: 12px; font-size: 0.95rem; }
+  .quiz-item label {
+    display: block; padding: 8px 14px; margin-bottom: 6px; border-radius: 6px;
+    cursor: pointer; font-size: 0.9rem; transition: background 0.15s;
+  }
+  .quiz-item label:hover { background: #f1f5f9; }
+  .quiz-item input[type="radio"] { margin-right: 8px; }
+  .quiz-result { margin-top: 8px; padding: 8px 14px; border-radius: 6px; font-size: 0.88rem; display: none; }
+  .quiz-result.correct { background: #d1fae5; color: #065f46; display: block; }
+  .quiz-result.wrong { background: #fee2e2; color: #991b1b; display: block; }
+  .score-board {
+    text-align: center; padding: 24px; background: var(--primary-light);
+    border-radius: var(--radius); margin-top: 20px; display: none;
+  }
+  .score-board .score { font-size: 2.5rem; font-weight: 700; color: var(--primary); }
+  /* Checklist */
+  .checklist-group { margin-bottom: 24px; }
+  .checklist-group h4 { font-size: 1rem; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--primary-light); }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9; font-size: 0.9rem;
+  }
+  .check-item input[type="checkbox"] { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0; }
+  .check-item.checked span { text-decoration: line-through; color: var(--text-light); }
+  .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin: 16px 0; overflow: hidden; }
+  .progress-bar .fill { height: 100%; background: linear-gradient(90deg, var(--primary), #7c3aed); border-radius: 4px; transition: width 0.3s; }
+  .progress-text { font-size: 0.85rem; color: var(--text-light); text-align: right; }
+  .footer { text-align: center; padding: 24px; color: var(--text-light); font-size: 0.82rem; border-top: 1px solid var(--border); margin-top: 40px; }
+  /* QA管理面板中的已有QA列表 */
+  .existing-qa-list { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .existing-qa-item {
+    display: flex; justify-content: space-between; align-items: flex-start; padding: 10px;
+    border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem;
+  }
+  .existing-qa-item .qa-text { flex: 1; }
+  .existing-qa-item .qa-text strong { display: block; margin-bottom: 2px; }
+  .existing-qa-item .qa-text small { color: var(--text-light); }
+  .btn-del-qa {
+    padding: 4px 10px; background: none; border: 1px solid var(--danger); color: var(--danger);
+    border-radius: 4px; font-size: 0.78rem; cursor: pointer; flex-shrink: 0; margin-left: 8px;
+  }
+  .btn-del-qa:hover { background: #fee2e2; }
+  .btn-edit-qa {
+    padding: 4px 10px; background: none; border: 1px solid var(--primary); color: var(--primary);
+    border-radius: 4px; font-size: 0.78rem; cursor: pointer; flex-shrink: 0; margin-left: 8px;
+  }
+  .btn-edit-qa:hover { background: var(--primary-light); }
+  .qa-form-area { padding: 16px; border-radius: 8px; margin-bottom: 16px; transition: background 0.2s; }
+  .qa-form-area.editing { background: #fffbeb; border: 1px solid var(--accent); }
+  .qa-group-title {
+    font-size: 0.88rem; font-weight: 600; color: var(--primary); margin: 16px 0 8px;
+    padding-bottom: 4px; border-bottom: 1px solid var(--primary-light);
+  }
+  .existing-qa-item .qa-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; margin-left: 8px; }
+  @media print { .nav { display: none; } .section { break-inside: avoid; box-shadow: none; } }
+  @media (max-width: 640px) {
+    .header h1 { font-size: 1.5rem; }
+    .section { padding: 20px; }
+    .nav a { padding: 8px 12px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 页面密码保护遮罩 -->
+<div class="pw-overlay" id="pwOverlay">
+  <div class="pw-card">
+    <h2>项目经理岗前培训手册</h2>
+    <p>请输入访问密码</p>
+    <input type="password" id="pwInput" placeholder="请输入密码" maxlength="20" autocomplete="off">
+    <button class="pw-btn" onclick="checkPagePw()">进入</button>
+    <div class="pw-err" id="pwErr">密码错误，请重试</div>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <h1>项目经理岗前培训手册</h1>
+  <p>数据标注 · 校企联动 — 新入职项目经理必读指南</p>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <div class="nav-inner">
+    <a href="#guide" class="active">入职指南</a>
+    <a href="#qa">常见 QA</a>
+    <a href="#quiz">岗前测试</a>
+    <a href="#checklist">自查表</a>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ==================== 1. 入职指南 ==================== -->
+<div class="section" id="guide">
+  <div class="section-title"><span class="icon">🗺️</span> 一、项目经理入职指南</div>
+  <div class="section-desc">涵盖账号认证、人员招募、AIDP 使用、项目管理及岗位职责</div>
+
+  <div class="highlight-box tip">
+    <strong>培训录屏：</strong><br>
+    上：<a href="https://shujufuwubu.feishu.cn/minutes/obcn9x9p3gu26lrzrliq785s?from=from_copylink" target="_blank">培训录屏（上）</a><br>
+    下：<a href="https://shujufuwubu.feishu.cn/minutes/obcn9x6icoc22a8732p44646?from=from_copylink" target="_blank">培训录屏（下）</a>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">1.1 账号认证与权限开通</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:30%">步骤</th><th>详细说明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. 创建【数据服务部】飞书账号</strong></td><td>PM 由 @李冰 注册；学生由 PM 注册</td></tr>
+        <tr><td><strong>2. 完成认证流程和人脸认证</strong></td><td>PM 自行完成抖音账号注册 &amp; 认证流程（各学校老师可自行完善）<br><br><strong>冰鉴认证：</strong><br>① AI 数据服务平台（冰鉴平台）准入考试 — 必做，不做会导致封号，做完一遍就有答案，引导学生尽快做完（约 30min）<br>② 人脸识别 — 必做，不做会导致封号</td></tr>
+        <tr><td><strong>3. 完成权限开通</strong></td><td>联系 @李冰 开通相关权限</td></tr>
+        <tr><td><strong>4. 接标后自动进群功能</strong></td><td>仅限项目经理，点击：<a href="https://applink.larkoffice.com/T8WJ1d8XTzA6" target="_blank">自动进群链接</a></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">1.2 人员招募（线上 &amp; 线下）</div>
+    <div class="highlight-box info">
+      <strong>老师摇人：</strong>学生处、自己资源<br>
+      <strong>定向招募：</strong>针对特定项目需求，发布定向招募公告（参考文案模板）<br>
+      <strong>不定向招募：</strong>面向全校学生的通用招募（参考文案模板）<br>
+      <strong>宣讲会：</strong>准备 PPT 参考资料，可参考宣讲会录屏
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">1.3 AIDP 平台使用</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:25%">模块</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>个人信息</strong></td><td>完善个人信息设置</td></tr>
+        <tr><td><strong>投标报价</strong></td><td>
+          <strong>接标：</strong>需求 ID / 项目 ID 可以准确定位到项目，需要记下来<br><br>
+          <strong>报价 — 人效计算：</strong><br>
+          · 时薪报价：XX 元/h<br>· 计件报价：XX 元/件<br>· 日薪报价：XX 元/天<br><br>
+          <strong>参考范围：</strong><br>
+          · 本科生：兼职 60-90，全职 40-60（一般兼职不低于 70，全职不低于 45）<br>
+          · 研究生：兼职 100-300<br>· 博士生：兼职 300-500<br><br>
+          <strong>签约：</strong>短信发送学校老师督促签约，签约网站为电子牵官网
+        </td></tr>
+        <tr><td><strong>团队管理</strong></td><td>
+          <strong>注册：</strong>单个注册 / 批量注册<br>· 常规注册信息收集表<br>· 外籍学生注册<br>
+          <strong>解冻 / 离职：</strong>按流程操作
+        </td></tr>
+        <tr><td><strong>项目履约</strong></td><td>按项目要求执行履约流程</td></tr>
+        <tr><td><strong>我的任务</strong></td><td>查看和管理分配的任务</td></tr>
+        <tr><td><strong>对账管理</strong></td><td>培训视频：<a href="https://shujufuwubu.feishu.cn/minutes/obcnl62t941m733ue12xjej5?from=from_copylink" target="_blank">对账管理培训录屏</a></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">1.4 项目管理</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:25%">内容</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>项目管理 SOP</strong></td><td>参考《项目管理标准化》飞书云文档</td></tr>
+        <tr><td><strong>项目管理规范</strong></td><td>参考《项目建群、命名及流程管理规范》</td></tr>
+        <tr><td><strong>项目管理表</strong></td><td>参考模板：《项目管理表》</td></tr>
+        <tr><td><strong>作业管理表</strong></td><td>参考模板：《XX 项目作业管理表》</td></tr>
+        <tr><td><strong>学生补贴规范</strong></td><td>
+          1. 学生作业收入（按具体分成规定 @杨佳波）<br>
+          2. 试标补助（参考 50 元）<br>3. 学生培训补助（参考 50 元）<br>
+          4. 学生 PM 分成（学生收入 1%-3%）<br>5. 老带新/转发朋友圈补助（10 元）<br>
+          6. 固定底薪每月 300，出勤三个半天
+        </td></tr>
+        <tr><td><strong>日报提交</strong></td><td>按要求每日提交工作日报</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">1.5 岗位职责</div>
+    <div class="highlight-box info">
+      请参考《岗位职责自查表》完成自查（详见第四章"项目经理自查表"）
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. 常见 QA ==================== -->
+<div class="section" id="qa">
+  <div class="section-title">
+    <span class="icon">❓</span> 二、常见 QA
+    <button class="btn-update-qa" onclick="openQAManager()">更新 QA</button>
+  </div>
+  <div class="section-desc">按场景分类查看常见问题，支持关键词搜索</div>
+
+  <div class="qa-toolbar">
+    <input type="text" class="qa-search" id="qaSearch" placeholder="输入关键词搜索问题或答案..." oninput="renderQA()">
+  </div>
+  <div class="qa-tabs" id="qaTabs">
+    <div class="qa-tab active" data-cat="all" onclick="switchTab(this)">全部</div>
+    <div class="qa-tab" data-cat="school_prep" onclick="switchTab(this)">学校洽谈前期筹备</div>
+    <div class="qa-tab" data-cat="recruit" onclick="switchTab(this)">学生招募</div>
+    <div class="qa-tab" data-cat="daily_mgmt" onclick="switchTab(this)">学生日常管理</div>
+    <div class="qa-tab" data-cat="trial" onclick="switchTab(this)">试标准入</div>
+  </div>
+  <div id="qaList"></div>
+</div>
+
+<!-- ==================== 3. 岗前培训通过测试 ==================== -->
+<div class="section" id="quiz">
+  <div class="section-title"><span class="icon">📝</span> 三、岗前培训通过测试</div>
+  <div class="section-desc">共 10 题，答对 8 题及以上为通过。请认真作答。</div>
+  <div id="quizForm">
+    <div class="quiz-item" data-answer="B">
+      <h4>1. PM 的飞书账号由谁负责注册？</h4>
+      <label><input type="radio" name="q1" value="A"> A. PM 自行注册</label>
+      <label><input type="radio" name="q1" value="B"> B. @李冰 注册</label>
+      <label><input type="radio" name="q1" value="C"> C. 学校老师注册</label>
+      <label><input type="radio" name="q1" value="D"> D. 学生注册</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="A">
+      <h4>2. 冰鉴平台准入考试不做会导致什么后果？</h4>
+      <label><input type="radio" name="q2" value="A"> A. 账号被封</label>
+      <label><input type="radio" name="q2" value="B"> B. 无法查看项目</label>
+      <label><input type="radio" name="q2" value="C"> C. 扣除绩效</label>
+      <label><input type="radio" name="q2" value="D"> D. 没有影响</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="C">
+      <h4>3. 本科生兼职报价一般不低于多少元/h？</h4>
+      <label><input type="radio" name="q3" value="A"> A. 50</label>
+      <label><input type="radio" name="q3" value="B"> B. 60</label>
+      <label><input type="radio" name="q3" value="C"> C. 70</label>
+      <label><input type="radio" name="q3" value="D"> D. 80</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="B">
+      <h4>4. 学生账号冻结后，要求在多长时间内响应？</h4>
+      <label><input type="radio" name="q4" value="A"> A. 12 小时</label>
+      <label><input type="radio" name="q4" value="B"> B. 24 小时</label>
+      <label><input type="radio" name="q4" value="C"> C. 48 小时</label>
+      <label><input type="radio" name="q4" value="D"> D. 72 小时</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="D">
+      <h4>5. 以下哪项不属于项目经理的核心工具？</h4>
+      <label><input type="radio" name="q5" value="A"> A. 飞书</label>
+      <label><input type="radio" name="q5" value="B"> B. AIDP 平台</label>
+      <label><input type="radio" name="q5" value="C"> C. 冰鉴系统</label>
+      <label><input type="radio" name="q5" value="D"> D. Photoshop</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="C">
+      <h4>6. 学生 PM 分成比例是多少？</h4>
+      <label><input type="radio" name="q6" value="A"> A. 学生收入的 5%-10%</label>
+      <label><input type="radio" name="q6" value="B"> B. 学生收入的 3%-5%</label>
+      <label><input type="radio" name="q6" value="C"> C. 学生收入的 1%-3%</label>
+      <label><input type="radio" name="q6" value="D"> D. 学生收入的 0.5%-1%</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="A">
+      <h4>7. 突发事件沟通应遵循哪四个原则？</h4>
+      <label><input type="radio" name="q7" value="A"> A. 耐心、专业、及时、透明</label>
+      <label><input type="radio" name="q7" value="B"> B. 快速、简洁、果断、强硬</label>
+      <label><input type="radio" name="q7" value="C"> C. 谨慎、保密、缓慢、全面</label>
+      <label><input type="radio" name="q7" value="D"> D. 热情、主动、灵活、创新</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="B">
+      <h4>8. 签约使用的网站是？</h4>
+      <label><input type="radio" name="q8" value="A"> A. 飞书官网</label>
+      <label><input type="radio" name="q8" value="B"> B. 电子牵官网</label>
+      <label><input type="radio" name="q8" value="C"> C. AIDP 平台</label>
+      <label><input type="radio" name="q8" value="D"> D. 冰鉴平台</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="C">
+      <h4>9. 研究生兼职报价参考范围是？</h4>
+      <label><input type="radio" name="q9" value="A"> A. 60-90 元/h</label>
+      <label><input type="radio" name="q9" value="B"> B. 80-150 元/h</label>
+      <label><input type="radio" name="q9" value="C"> C. 100-300 元/h</label>
+      <label><input type="radio" name="q9" value="D"> D. 300-500 元/h</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div class="quiz-item" data-answer="B">
+      <h4>10. 学校老师事项交办要求多长时间内响应？</h4>
+      <label><input type="radio" name="q10" value="A"> A. 1 小时</label>
+      <label><input type="radio" name="q10" value="B"> B. 2 小时</label>
+      <label><input type="radio" name="q10" value="C"> C. 4 小时</label>
+      <label><input type="radio" name="q10" value="D"> D. 8 小时</label>
+      <div class="quiz-result"></div>
+    </div>
+    <div style="text-align:center; margin-top:24px;">
+      <button class="btn" onclick="submitQuiz()">提交测试</button>
+      <button class="btn btn-secondary" style="margin-left:12px;" onclick="resetQuiz()">重新作答</button>
+    </div>
+    <div class="score-board" id="scoreBoard">
+      <div class="score" id="scoreNum">0/10</div>
+      <p id="scoreMsg" style="margin-top:8px; font-size:1rem;"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 4. 项目经理自查表 ==================== -->
+<div class="section" id="checklist">
+  <div class="section-title"><span class="icon">✅</span> 四、项目经理自查表</div>
+  <div class="section-desc">请逐项检查并勾选已完成的事项，实时查看完成进度</div>
+  <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-text" id="progressText">完成进度：0%</div>
+  <div class="checklist-group">
+    <h4>一、账号与权限</h4>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>创建【数据服务部】飞书账号</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>完成抖音账号注册与认证</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>完成冰鉴平台准入考试</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>完成人脸识别认证</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>权限开通（联系 @李冰）</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>开通接标后自动进群功能</span></div>
+  </div>
+  <div class="checklist-group">
+    <h4>二、工具掌握</h4>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>飞书使用熟练（聊天、文件、日程、审批）</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>AIDP 平台操作熟练（注册、检索、报名、申报）</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>冰鉴系统操作熟练（人员录入、查询、账号管理）</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>熟悉宣讲 PPT 内容，能脱稿讲解</span></div>
+  </div>
+  <div class="checklist-group">
+    <h4>三、项目管理</h4>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>了解项目管理 SOP</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>熟悉项目建群、命名及流程管理规范</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>掌握投标报价流程与参考范围</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>了解学生补贴规范</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>能独立完成日报提交</span></div>
+  </div>
+  <div class="checklist-group">
+    <h4>四、人员管理</h4>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>掌握人员招募方式（定向/不定向/宣讲会）</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>能独立完成学生注册（单个/批量）</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>了解账号解冻与离职处理流程</span></div>
+  </div>
+  <div class="checklist-group">
+    <h4>五、应急与沟通</h4>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>掌握账号冻结处理流程</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>能独立解答 80% 以上基础业务咨询</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>掌握应急沟通技巧</span></div>
+    <div class="check-item"><input type="checkbox" onchange="updateProgress()"><span>了解事项交办闭环流程（接收—确认—执行—反馈—复盘）</span></div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<div class="footer">项目经理岗前培训手册 · 数据标注校企联动 · 内部培训资料</div>
+
+<!-- QA密码弹窗 -->
+<div class="modal-overlay" id="qaPwModal">
+  <div class="modal" style="max-width:360px;">
+    <h3>输入管理密码</h3>
+    <input type="password" id="qaPwInput" placeholder="请输入管理密码" autocomplete="off">
+    <div id="qaPwErr" style="color:var(--danger);font-size:0.85rem;margin-top:-8px;margin-bottom:10px;display:none;">密码错误</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('qaPwModal')">取消</button>
+      <button class="btn" onclick="checkQAPw()">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- QA管理面板 -->
+<div class="modal-overlay" id="qaManagerModal">
+  <div class="modal">
+    <h3>管理 QA 内容</h3>
+    <div class="qa-form-area" id="qaFormArea">
+      <div id="qaEditHint" style="display:none;margin-bottom:10px;font-size:0.85rem;color:#92400e;font-weight:600;">正在编辑，修改后点击"保存修改"</div>
+      <label>选择场景分类</label>
+      <select id="qaAddCat">
+        <option value="school_prep">学校洽谈前期筹备</option>
+        <option value="recruit">学生招募</option>
+        <option value="daily_mgmt">学生日常管理</option>
+        <option value="trial">试标准入</option>
+      </select>
+      <label>问题</label>
+      <input type="text" id="qaAddQ" placeholder="输入问题">
+      <label>答案</label>
+      <textarea id="qaAddA" placeholder="输入答案"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeQAManager()">关闭</button>
+        <button class="btn" id="qaSubmitBtn" onclick="addQA()">添加</button>
+        <button class="btn btn-secondary" id="qaCancelEditBtn" style="display:none;" onclick="cancelEdit()">取消编辑</button>
+      </div>
+    </div>
+    <div class="existing-qa-list" id="existingQAList"></div>
+  </div>
+</div>
+
+<script>
+// ===== 页面密码保护 =====
+(function() {
+  if (sessionStorage.getItem('pm_auth') === '1') {
+    document.getElementById('pwOverlay').classList.add('hidden');
+  }
+  document.getElementById('pwInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') checkPagePw();
+  });
+})();
+
+function checkPagePw() {
+  var val = document.getElementById('pwInput').value;
+  if (val === '88889999') {
+    sessionStorage.setItem('pm_auth', '1');
+    document.getElementById('pwOverlay').classList.add('hidden');
+  } else {
+    document.getElementById('pwErr').style.display = 'block';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+// ===== QA 数据 =====
+var CAT_NAMES = {
+  school_prep: '学校洽谈前期筹备',
+  recruit: '学生招募',
+  daily_mgmt: '学生日常管理',
+  trial: '试标准入'
+};
+var CAT_ORDER = { school_prep: 1, recruit: 2, daily_mgmt: 3, trial: 4 };
+var CAT_LIST = ['school_prep', 'recruit', 'daily_mgmt', 'trial'];
+
+var INIT_QA = [
+  // === school_prep 学校洽谈前期筹备 ===
+  { cat: 'school_prep', q: '学校对接人识别', a: '1.了解学校主对接人，对接人在学校里面的职务、职位，对接人现有的资源情况；2.大致沟通出对接人在全校层面的资源情况；3.关系最好可以直接联系的学院，关系次好可以通过其他熟人联系的学院，没有关系需要二次联络的学院资源。' },
+  { cat: 'school_prep', q: '接到一个去工区办公的需求，应该系统做哪些事？', a: '1.首先了解工区的基本情况，包括工区有多少工位、网络环境、电源情况等；2.了解需求人数、所需专业、年级等；3.学校响应与配合情况：对接的老师是谁、老师能调动的资源情况（是否有学分支持或学分兑换）、能调动多少学生；4.学生情况：学生的年级、课表、是否在实习期、实习政策怎么样；5.入项流程：宣讲→筛简历/试标→培训→入项（爬坡期）→稳定产出→汰换→交付。' },
+  { cat: 'school_prep', q: '第一次独立进入学校，该如何开展工作？', a: '1.找到课题负责老师（辅助老师完成学校账号的申请入驻）；2.管理账号申请（让老师把管理账号发给抖音的老师）；3.试标人员招募或让老师推荐（建议招募不低于5名不同专业的研究生，以计算机相关专业为主）；4.基础人才库建立（招募老师所在学院或所在专业的同学入库）；5.承接项目（通过AIDP承接项目，关键查看规则文档、人力画像、兼职/全职）；6.试标（找到对应的同学进行试标）；7.报价（测算人效）；8.入项招募；9.组织入项培训；10.盯项目的交付（人力情况、规则变动、项目进度、数据交付合格率等）；11.项目验收（每个月20日为结算期的起始时间，一般持续一周，部分项目可能延后）；12.学校开票；13.回款。' },
+  { cat: 'school_prep', q: '我该如何和学校老师快速协同？', a: '1.保持跟老师之间的强沟通，争取多在老师面前露脸；2.多跟老师汇报项目情况（包括已接或待接），争取多一点的支持；3.非紧急情况微信或飞书沟通，紧急情况尽量电话或当面沟通。' },
+  { cat: 'school_prep', q: '学校如果配合学分置换有哪些注意事项？', a: '1.分清楚学分为必修课学分还是选修课学分；2.必修课学分要注意兑换规则，或者协助老师制定规则；3.规则制定要注意把产能均分到项目周期中，避免出现后期无学分兑换的情况；4.建议与生产质量和人效挂钩，规定合格率达到多少、人效达到多少等。' },
+  { cat: 'school_prep', q: '收到一个信息不完整的线下调研需求，需要澄清哪些信息？', a: '1.确切的人力画像；2.项目密级；3.需求人数；4.大概单价/时效；5.全职/兼职；6.试标时间/周期；7.正式作业时间/周期；8.项目大概的类别/内容。' },
+  // === recruit 学生招募 ===
+  { cat: 'recruit', q: '项目很急，短期大规模上人，应该考虑到哪些事？', a: '1.所需人力属性（兼职/全职）；2.所需人力的专业和画像；3.查看现有人力库是否满足，或者满足多少，找到人力缺口；4.本校是否满足对应的人力：如果满足，联系对应老师进行宣讲后组织人力入项；如果不满足，与对应老师沟通周边院校是否有资源，跟进拓展→宣讲→入项；5.尽量提前沟通好项目周期、项目准入率、大概的报酬、人力来源的可靠性；6.需要和项目PM紧密沟通交流，给出各类风险事件预防方案。' },
+  { cat: 'recruit', q: '学校说很难组织全职人力，该怎么突破？', a: '1.首先从老师所在的学院入手，让学院允许部分同学的实习点定在这个项目上；2.其次，让老师获取保研同学或者研究生复试通过的学生名单；3.找到研一、研二、研三的同学拿到课表，分析对照出对应专业和年级的学生人力分布情况，针对这部分人力进行宣推和招募；4.先小规模试行1-2个项目，总结出经验之后再找学校沟通协调；5.根据学校实际情况来解决学校、学生的顾虑。' },
+  { cat: 'recruit', q: '招募时我该协调哪些事项和注意事项？', a: '线上招募：1.会议时间、线上会议的房间预定、参会人数；2.宣讲内容；3.人员通知的反馈（建议同步发送飞书表格做预报名处理）；4.宣讲结束后答疑环节（如果无人答疑需随机点名询问）；5.引导人员入群、引导开通和注册。线下招募：1.会议时间、根据人数预定会议室、参会人数；2.宣讲内容；3.现场设备调试；4.人员通知的反馈（建议同步发送飞书表格做预报名处理）；5.宣讲结束后答疑环节（如果无人答疑需随机点名询问）；6.引导人员入群、引导开通和注册。' },
+  // === daily_mgmt 学生日常管理 ===
+  { cat: 'daily_mgmt', q: '运行了一个月，没有接到特别合适的项目，我该怎么办？', a: '1.先和学校沟通清楚，把学校的上人能力展示出来；2.遇到学校有相关人力的项目就接，每个项目都做好交付，会有更多的项目进到学校；3.与上级leader沟通，咨询是行情问题还是系统问题。' },
+  { cat: 'daily_mgmt', q: '组织了一批学生线下全职作业，该筹备哪些事？', a: '1.把学生的人力画像和人数建立好；2.根据人力画像和人数承接系统中推送的项目；3.把全职人力反馈给抖音的负责老师，问是否有合适项目推荐；4.场地使用时间协调；5.全职管理人员；6.项目流程SOP；7.考勤、网安培训等；8.随时与全职学生电话沟通。' },
+  { cat: 'daily_mgmt', q: '寒暑假和节假日该提前做哪些准备？', a: '1.现有项目的摸底，假期学生是否有退项的人力风险；2.跟甲方PM沟通是否有加班的诉求；3.假期期间是否有增加人员的计划；4.如果有人员退项的情况，提前沟通可入项人员，同时沟通甲方PM是否可以汰换；5.提前沟通好项目安排，根据实际人力情况评估风险，给出风险预案；6.评估好学生的寒暑假安全、住宿问题等。' },
+  { cat: 'daily_mgmt', q: '我的项目里有一批学生再有一个月就要毕业了，该做哪些事？', a: '1.首先确认这批学生的意愿，是否愿意继续参与任务；2.沟通甲方PM把情况反映出去，并给出新进人员替换和培训方案；3.和项目PM沟通这个情况，如需补人，尽快替换新人培训与入项；4.确认好项目无人力风险即可。' },
+  { cat: 'daily_mgmt', q: '项目质量/产能爬坡始终不达预期，我该怎么办？', a: '1.提前与PM确认好大概的爬坡期；2.严格按照项目的安排来进行管理工作（PM的要求与内部管控等）；3.以上动作进行后仍达不到预期：与入项同学、项目PM紧密沟通，找出原因，协调各个资源解决；4.先找出问题所在：人员质量的问题、人效问题、管理方法问题、质检规则变动、培训的问题；5.根据问题采取措施：员工内训、QA问题汇总、每日站会、筛出尖子生作为内检人员、拆分小组（由尖子生带队）交叉互检、员工鼓励、设立激励政策、找行业专家与甲方质检对接重要问题；6.如果是人员素质问题，查看是否有可替换的人力，若没有则与甲方PM沟通逐步退项。' },
+  { cat: 'daily_mgmt', q: '日报、周报应该包含哪些信息？', a: '1.项目名称；2.项目阶段；3.当前作业人数/出勤人数；4.产出待质检数据；5.质检完数据；6.单日/周返修量；7.单日/周合格率；8.人员管控表格（出勤、产量、质量）。' },
+  { cat: 'daily_mgmt', q: '遇到学生有作弊的情况，处理流程是哪些？', a: '情节较轻的：1.了解清楚具体情况，并且形成文档说明（包括原因、事情经过、后续处理）；2.反馈到项目老师和资源老师；3.以日/周维度作业人员培训信息安全、强调舞弊的后果等。情节严重的：1.了解清楚具体情况，并且形成文档说明（包括原因、事情经过、后续处理）；2.以学校的口吻写一封致歉和处置邮件，包含解决办法；3.加盖学院的公章，并把电子版发到管理群中。' },
+  { cat: 'daily_mgmt', q: '接了不同项目，人力水平差不多，但薪资差异很大，该怎么办？', a: '1.跟学校老师沟通，将薪资低的项目适当调高比例，运营公司和学校共担成本；2.将部分单价偏高的项目适当调低学生的薪酬比例，用以支撑部分调高的项目。' },
+  { cat: 'daily_mgmt', q: '当项目难度不高、薪资偏高时，是否可以将学生比例调低于50%基准线？', a: '1.需要跟学校老师沟通可行性，老师同意后，保留相关的聊天截图等资料；2.调整的比例需要建立台账，便于后期结算。' },
+  // === trial 试标准入 ===
+  { cat: 'trial', q: '试标阶段被通知项目停止了怎么办？', a: '1.与甲方PM沟通停止原因；2.与抖音对接的管理老师沟通原因；3.做好对试标学生的安抚工作；4.做好项目结尾的管理工作。' },
+  { cat: 'trial', q: '作业阶段被通知项目停止了怎么办？', a: '1.与甲方PM沟通停止原因；2.与抖音对接的管理老师沟通原因；3.与PM沟通已生产的数据结算情况；4.询问后期是否有恢复、什么时候恢复；5.做好对正式作业学生的安抚工作，并询问意愿另安排新的项目；6.做好项目结尾的管理工作。' },
+  { cat: 'trial', q: '学生试标完成，人效如何计算，如何报价？', a: '人效计算：人效=1小时/完成每条作业的单位时间；时薪计算：时薪=单条价格×人效。' },
+  { cat: 'trial', q: '项目做的过程中有较大的规则变动怎么办？', a: '1.找抖音PM或抖音管理人员沟通规则变动后影响的范围，是否包含已经生产的数据需要重新返修；2.让同学抓紧重新测算人效；3.根据新的人效跟甲方PM沟通是否调价。' },
+  { cat: 'trial', q: '数据提交了迟迟不质检，有很多数据积压怎么办？', a: '1.跟甲方PM沟通数据质检的进度，催甲方质检；2.跟抖音管理老师沟通数据积压的周期和可能的风险，让抖音管理老师内部沟通。' }
+];
+
+// 统一数据源：版本变化时用 INIT_QA 重新初始化 localStorage
+var QA_VERSION = 3;
+function initQAData() {
+  if (localStorage.getItem('pm_qa_ver') != QA_VERSION) {
+    localStorage.setItem('pm_all_qa', JSON.stringify(INIT_QA));
+    localStorage.setItem('pm_qa_ver', QA_VERSION);
+  }
+}
+function getAllQA() {
+  try { return JSON.parse(localStorage.getItem('pm_all_qa') || '[]'); } catch(e) { return []; }
+}
+function saveAllQA(list) {
+  localStorage.setItem('pm_all_qa', JSON.stringify(list));
+}
+initQAData();
+
+// ===== QA 渲染 =====
+var currentCat = 'all';
+
+function switchTab(el) {
+  document.querySelectorAll('.qa-tab').forEach(function(t) { t.classList.remove('active'); });
+  el.classList.add('active');
+  currentCat = el.getAttribute('data-cat');
+  renderQA();
+}
+
+function renderQA() {
+  var keyword = (document.getElementById('qaSearch').value || '').trim().toLowerCase();
+  var all = getAllQA();
+  var filtered = all.filter(function(item) {
+    var catMatch = currentCat === 'all' || item.cat === currentCat;
+    var kwMatch = !keyword || item.q.toLowerCase().indexOf(keyword) !== -1 || item.a.toLowerCase().indexOf(keyword) !== -1;
+    return catMatch && kwMatch;
+  });
+  // 按分类排序
+  filtered.sort(function(a, b) {
+    return (CAT_ORDER[a.cat] || 99) - (CAT_ORDER[b.cat] || 99);
+  });
+  var container = document.getElementById('qaList');
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="qa-empty">暂无匹配的 QA 内容</div>';
+    return;
+  }
+  var html = '';
+  filtered.forEach(function(item) {
+    var catLabel = CAT_NAMES[item.cat] || item.cat;
+    html += '<div class="qa-item">' +
+      '<div class="qa-q" onclick="toggleQA(this)">' + escHtml(item.q) +
+      '<span class="qa-cat-label">' + escHtml(catLabel) + '</span></div>' +
+      '<div class="qa-a">' + escHtml(item.a) + '</div></div>';
+  });
+  container.innerHTML = html;
+}
+
+function toggleQA(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('show');
+}
+
+function escHtml(s) {
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ===== QA 管理 =====
+var editingIdx = -1; // -1 = 添加模式，>=0 = 编辑模式
+
+function openQAManager() {
+  document.getElementById('qaPwModal').classList.add('show');
+  document.getElementById('qaPwInput').value = '';
+  document.getElementById('qaPwErr').style.display = 'none';
+  document.getElementById('qaPwInput').focus();
+}
+
+function checkQAPw() {
+  if (document.getElementById('qaPwInput').value === '260416') {
+    closeModal('qaPwModal');
+    document.getElementById('qaManagerModal').classList.add('show');
+    cancelEdit();
+    renderManagerQA();
+  } else {
+    document.getElementById('qaPwErr').style.display = 'block';
+    document.getElementById('qaPwInput').value = '';
+    document.getElementById('qaPwInput').focus();
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function closeQAManager() {
+  cancelEdit();
+  closeModal('qaManagerModal');
+}
+
+function setEditMode(on) {
+  var area = document.getElementById('qaFormArea');
+  var hint = document.getElementById('qaEditHint');
+  var btn = document.getElementById('qaSubmitBtn');
+  var cancelBtn = document.getElementById('qaCancelEditBtn');
+  if (on) {
+    area.classList.add('editing');
+    hint.style.display = 'block';
+    btn.textContent = '保存修改';
+    cancelBtn.style.display = 'inline-block';
+  } else {
+    area.classList.remove('editing');
+    hint.style.display = 'none';
+    btn.textContent = '添加';
+    cancelBtn.style.display = 'none';
+  }
+}
+
+function cancelEdit() {
+  editingIdx = -1;
+  document.getElementById('qaAddCat').value = 'school_prep';
+  document.getElementById('qaAddQ').value = '';
+  document.getElementById('qaAddA').value = '';
+  setEditMode(false);
+}
+
+function editQA(idx) {
+  var list = getAllQA();
+  if (idx < 0 || idx >= list.length) return;
+  var item = list[idx];
+  editingIdx = idx;
+  document.getElementById('qaAddCat').value = item.cat;
+  document.getElementById('qaAddQ').value = item.q;
+  document.getElementById('qaAddA').value = item.a;
+  setEditMode(true);
+  document.getElementById('qaFormArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function addQA() {
+  var cat = document.getElementById('qaAddCat').value;
+  var q = document.getElementById('qaAddQ').value.trim();
+  var a = document.getElementById('qaAddA').value.trim();
+  if (!q || !a) { alert('请填写问题和答案'); return; }
+  var list = getAllQA();
+  if (editingIdx >= 0 && editingIdx < list.length) {
+    // 编辑模式
+    list[editingIdx] = { cat: cat, q: q, a: a };
+  } else {
+    // 添加模式
+    list.push({ cat: cat, q: q, a: a });
+  }
+  saveAllQA(list);
+  cancelEdit();
+  renderQA();
+  renderManagerQA();
+}
+
+function deleteQA(idx) {
+  if (!confirm('确定删除这条 QA 吗？')) return;
+  var list = getAllQA();
+  list.splice(idx, 1);
+  saveAllQA(list);
+  if (editingIdx === idx) cancelEdit();
+  else if (editingIdx > idx) editingIdx--;
+  renderQA();
+  renderManagerQA();
+}
+
+function renderManagerQA() {
+  var list = getAllQA();
+  var container = document.getElementById('existingQAList');
+  if (list.length === 0) {
+    container.innerHTML = '<p style="color:var(--text-light);font-size:0.85rem;">暂无 QA 内容</p>';
+    return;
+  }
+  var html = '<h4 style="font-size:0.9rem;margin-bottom:10px;">全部 QA（' + list.length + ' 条）</h4>';
+  // 按分类分组
+  CAT_LIST.forEach(function(cat) {
+    var items = [];
+    list.forEach(function(item, i) { if (item.cat === cat) items.push({ item: item, idx: i }); });
+    if (items.length === 0) return;
+    html += '<div class="qa-group-title">' + escHtml(CAT_NAMES[cat]) + '（' + items.length + '）</div>';
+    items.forEach(function(obj) {
+      var isEditing = obj.idx === editingIdx;
+      html += '<div class="existing-qa-item" style="' + (isEditing ? 'border-color:var(--accent);background:#fffbeb;' : '') + '">' +
+        '<div class="qa-text"><strong>' + escHtml(obj.item.q) + '</strong>' +
+        '<small>' + escHtml(obj.item.a.substring(0, 60)) + (obj.item.a.length > 60 ? '...' : '') + '</small></div>' +
+        '<div class="qa-actions">' +
+        '<button class="btn-edit-qa" onclick="editQA(' + obj.idx + ')">编辑</button>' +
+        '<button class="btn-del-qa" onclick="deleteQA(' + obj.idx + ')">删除</button>' +
+        '</div></div>';
+    });
+  });
+  container.innerHTML = html;
+}
+
+// ===== 测试 =====
+function submitQuiz() {
+  var items = document.querySelectorAll('.quiz-item');
+  var score = 0;
+  items.forEach(function(item, i) {
+    var answer = item.getAttribute('data-answer');
+    var selected = item.querySelector('input[name="q'+(i+1)+'"]:checked');
+    var result = item.querySelector('.quiz-result');
+    if (selected && selected.value === answer) {
+      score++;
+      result.className = 'quiz-result correct';
+      result.textContent = '正确';
+    } else {
+      result.className = 'quiz-result wrong';
+      result.textContent = '错误，正确答案：' + answer;
+    }
+  });
+  document.getElementById('scoreBoard').style.display = 'block';
+  document.getElementById('scoreNum').textContent = score + '/10';
+  var msg = document.getElementById('scoreMsg');
+  if (score >= 8) {
+    msg.textContent = '恭喜通过岗前培训测试！';
+    msg.style.color = '#10b981';
+  } else {
+    msg.textContent = '未通过，请复习后重新作答（需答对 8 题及以上）';
+    msg.style.color = '#ef4444';
+  }
+}
+
+function resetQuiz() {
+  document.querySelectorAll('.quiz-item input[type="radio"]').forEach(function(r) { r.checked = false; });
+  document.querySelectorAll('.quiz-result').forEach(function(r) { r.className = 'quiz-result'; r.textContent = ''; });
+  document.getElementById('scoreBoard').style.display = 'none';
+}
+
+// ===== 自查表 =====
+function updateProgress() {
+  var all = document.querySelectorAll('#checklist input[type="checkbox"]');
+  var checked = document.querySelectorAll('#checklist input[type="checkbox"]:checked');
+  var pct = Math.round(checked.length / all.length * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = '完成进度：' + pct + '%（' + checked.length + '/' + all.length + '）';
+  all.forEach(function(cb) { cb.closest('.check-item').classList.toggle('checked', cb.checked); });
+}
+
+// ===== 导航 =====
+var sections = document.querySelectorAll('.section');
+var navLinks = document.querySelectorAll('.nav a');
+window.addEventListener('scroll', function() {
+  var scrollPos = window.scrollY + 120;
+  sections.forEach(function(sec, i) {
+    if (sec.offsetTop <= scrollPos && sec.offsetTop + sec.offsetHeight > scrollPos) {
+      navLinks.forEach(function(a) { a.classList.remove('active'); });
+      if (navLinks[i]) navLinks[i].classList.add('active');
+    }
+  });
+});
+document.querySelectorAll('.nav a').forEach(function(a) {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    var target = document.querySelector(this.getAttribute('href'));
+    if (target) window.scrollTo({ top: target.offsetTop - 60, behavior: 'smooth' });
+  });
+});
+
+// 密码弹窗回车支持
+document.getElementById('qaPwInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkQAPw();
+});
+
+// 初始渲染 QA
+renderQA();
+</script>
+
+</body>
+</html>
